@@ -54,7 +54,7 @@
             <File Id='HocEXE'
                   Name='hoc.exe'
                   Source='$(var.SourceDir)\hoc.exe'
-                  KeyFile='yes'/>
+                  KeyPath='yes'/>
             <!-- App settings live in %APPDATA%\Hoc and stay untouched on
                  uninstall so profiles survive reinstallation. -->
           </Component>
@@ -87,10 +87,10 @@
     <!-- Basic interactive UI plus an optional "launch on finish".
          WixUI_InstallDir includes a license dialog fed by the RTF next to
          this file. -->
+    <WixVariable Id='WixUILicenseRtf' Value='installer\LICENSE.rtf'/>
     <UI>
       <UIRef Id='WixUI_InstallDir'/>
       <Property Id='WIXUI_INSTALLDIR' Value='INSTALLDIR'/>
-      <Property Id='WIXUI_LICENSE_RTF' Value='installer\LICENSE.rtf'/>
       <Publish Dialog='ExitDialog'
                Control='Finish'
                Event='DoAction'
