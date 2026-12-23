@@ -314,11 +314,11 @@ fn scale_trigger(raw: u8, scale: u8) -> u8 {
 /// (0..127). Returns the normalized pair in -1..=1 (Y still in DS4 sense,
 /// up = negative) after pulling the live region to full range.
 pub fn radial_deadzone(x: u8, y: u8, dz: u8) -> (f32, f32) {
-    let fx = x as f32 - 127.5;
-    let fy = y as f32 - 127.5;
+    let fx = x as f32 - 128.0;
+    let fy = y as f32 - 128.0;
     let mag = (fx * fx + fy * fy).sqrt();
     let dzf = (dz as f32).min(127.0);
-    let max_r = 127.5 - dzf;
+    let max_r = 127.0 - dzf;
     if mag <= dzf || mag == 0.0 || max_r <= 0.0 {
         return (0.0, 0.0);
     }
@@ -334,10 +334,10 @@ pub fn axis_from_unit(v: f32, flip: bool) -> i16 {
     if flip {
         t = -t;
     }
-    // Same math as the original AxisScale, in floating point:
-    // (t + 1) / 2 * 65535 - 32768.
-    let out = (t + 1.0) * 0.5 * 65535.0 - 32768.0;
-    out.round().clamp(-32768.0, 32767.0) as i16
+    // Map negative values onto the full -32768..=0 half and positive
+    // values onto 0..=32767, keeping the centre exactly at zero.
+    let out = if t < 0.0 { t * 32768.0 } else { t * 32767.0 };
+    out.round() as i16
 }
 
 #[cfg(test)]

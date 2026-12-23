@@ -22,7 +22,7 @@ use std::time::{Duration, Instant};
 use hidapi::HidApi;
 
 use hoc_core::config::{AppConfig, AutoProfileEntry};
-use hoc_core::known_devices::{self, FeatureSet};
+use hoc_core::known_devices;
 use hoc_core::profile::Profile;
 use hoc_core::state::{ConnectionType, Ds4State};
 
@@ -229,7 +229,7 @@ fn manager_loop(shared: Shared, cmd_rx: Receiver<ServiceCmd>) {
     let vigem = match hoc_win::vigem::Vigem::connect() {
         Ok(v) => {
             shared.with(|s| s.vigem_status = "ViGEmBus connected".into());
-            Arc::new(v)
+            Some(Arc::new(v))
         }
         Err(e) => {
             shared.log(&e);

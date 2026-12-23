@@ -51,10 +51,10 @@ const HORI_VID: u16 = 0x0F0D;
 
 /// All known devices.
 pub static KNOWN_DEVICES: &[KnownDevice] = &[
-    dev(SONY_VID, 0x05C4, "DualShock 4 v.1", FeatureSet::default()),
-    dev(SONY_VID, 0x09CC, "DualShock 4 v.2", FeatureSet::default()),
-    dev(SONY_VID, 0x0BA0, "Sony USB Wireless Adapter (DS4)", FeatureSet::default()),
-    dev(RAZER_VID, 0x1000, "Razer Raiju PS4", FeatureSet::default()),
+    dev(SONY_VID, 0x05C4, "DualShock 4 v.1", FeatureSet(0)),
+    dev(SONY_VID, 0x09CC, "DualShock 4 v.2", FeatureSet(0)),
+    dev(SONY_VID, 0x0BA0, "Sony USB Wireless Adapter (DS4)", FeatureSet(0)),
+    dev(RAZER_VID, 0x1000, "Razer Raiju PS4", FeatureSet(0)),
     dev(
         RAZER_VID,
         0x1100,
@@ -70,10 +70,10 @@ pub static KNOWN_DEVICES: &[KnownDevice] = &[
         // No output data, no battery, no gyro calibration.
         FeatureSet(1 << 2 | 1 << 3 | 1 << 4),
     ),
-    dev(0x7545, 0x0104, "Armor 3 LU Cobra", FeatureSet::default()),
-    dev(0x2E95, 0x7725, "Scuf Vantage", FeatureSet::default()),
-    dev(0x11C0, 0x4001, "PS4 Fun Controller", FeatureSet::default()),
-    dev(0x0C12, 0x0E20, "Brook Mars Controller (DS4 mode)", FeatureSet::default()),
+    dev(0x7545, 0x0104, "Armor 3 LU Cobra", FeatureSet(0)),
+    dev(0x2E95, 0x7725, "Scuf Vantage", FeatureSet(0)),
+    dev(0x11C0, 0x4001, "PS4 Fun Controller", FeatureSet(0)),
+    dev(0x0C12, 0x0E20, "Brook Mars Controller (DS4 mode)", FeatureSet(0)),
     dev(
         RAZER_VID,
         0x100A,
@@ -81,8 +81,8 @@ pub static KNOWN_DEVICES: &[KnownDevice] = &[
         // BT reports arrive in USB shape and output uses the short form.
         FeatureSet(1 << 0 | 1 << 1 | 1 << 3 | 1 << 4),
     ),
-    dev(RAZER_VID, 0x1007, "Razer Raiju TE USB", FeatureSet::default()),
-    dev(RAZER_VID, 0x1004, "Razer Raiju UE USB", FeatureSet::default()),
+    dev(RAZER_VID, 0x1007, "Razer Raiju TE USB", FeatureSet(0)),
+    dev(RAZER_VID, 0x1004, "Razer Raiju UE USB", FeatureSet(0)),
     dev(
         RAZER_VID,
         0x1009,
@@ -90,20 +90,20 @@ pub static KNOWN_DEVICES: &[KnownDevice] = &[
         FeatureSet(1 << 0 | 1 << 1 | 1 << 3 | 1 << 4),
     ),
     dev(0x0C12, 0x57AB, "Warrior Joypad JS083", FeatureSet::NO_GYRO_CALIB),
-    dev(0x0C12, 0x0E16, "Steel Play MetalTech P4", FeatureSet::default()),
+    dev(0x0C12, 0x0E16, "Steel Play MetalTech P4", FeatureSet(0)),
     // Recognized but unsupported in this build (different report layouts).
     KnownDevice {
         vendor_id: SONY_VID,
         product_id: 0x0CE6,
         name: "DualSense",
-        features: FeatureSet::default(),
+        features: FeatureSet(0),
         supported: false,
     },
     KnownDevice {
         vendor_id: SONY_VID,
         product_id: 0x0DF2,
         name: "DualSense Edge",
-        features: FeatureSet::default(),
+        features: FeatureSet(0),
         supported: false,
     },
 ];

@@ -347,7 +347,8 @@ fn read_calibration(device: &hidapi::HidDevice, conn: &ConnectionType) -> Option
     let report_id: u8 = if matches!(conn, ConnectionType::Bt) { 0x05 } else { 0x02 };
     let mut buf = [0u8; 41];
     for _try in 0..3 {
-        if let Ok(len) = device.get_feature_report(report_id, &mut buf) {
+        buf[0] = report_id;
+        if let Ok(len) = device.get_feature_report(&mut buf) {
             if len >= 37 {
                 // USB calibration stores the +/- table in adjacent pairs,
                 // hence the flag mirroring the original `useAltGyroCalib`.

@@ -41,7 +41,7 @@ pub fn parse_usb(
 ) -> ParsedReport {
     let mut state = Ds4State::default();
     fill_payload(&mut state, &buf[1..], calibration);
-    state
+    ParsedReport { state }
 }
 
 /// Parse the 78-byte Bluetooth `0x11` report.
@@ -88,42 +88,42 @@ fn fill_payload(state: &mut Ds4State, p: &[u8], calibration: Option<&SixAxisCali
         state.set_button(Ds4Button::Circle, true);
     }
     if b1 & (1 << 5) != 0 {
-        state.set_button(Ds4Button::Cross, true);
-    }
-    if b1 & (1 << 4) != 0 {
         state.set_button(Ds4Button::Square, true);
     }
-    // Dpad: 4-bit clock representation, 8 = centered.
+    if b1 & (1 << 4) != 0 {
+        state.set_button(Ds4Button::Cross, true);
+    }
+    // Dpad: 4-bit clock representation, 0 = centered.
     match b1 & 0x0F {
-        0 => {
-            state.set_button(Ds4Button::DpadUp, true);
-        }
         1 => {
             state.set_button(Ds4Button::DpadUp, true);
-            state.set_button(Ds4Button::DpadRight, true);
         }
         2 => {
+            state.set_button(Ds4Button::DpadUp, true);
             state.set_button(Ds4Button::DpadRight, true);
         }
         3 => {
-            state.set_button(Ds4Button::DpadDown, true);
             state.set_button(Ds4Button::DpadRight, true);
         }
         4 => {
             state.set_button(Ds4Button::DpadDown, true);
+            state.set_button(Ds4Button::DpadRight, true);
         }
         5 => {
             state.set_button(Ds4Button::DpadDown, true);
-            state.set_button(Ds4Button::DpadLeft, true);
         }
         6 => {
+            state.set_button(Ds4Button::DpadDown, true);
             state.set_button(Ds4Button::DpadLeft, true);
         }
         7 => {
+            state.set_button(Ds4Button::DpadLeft, true);
+        }
+        8 => {
             state.set_button(Ds4Button::DpadUp, true);
             state.set_button(Ds4Button::DpadLeft, true);
         }
-        _ => {} // 8 and 0x9..0xF: centered / garbage
+        _ => {} // 0 and 0x9..0xF: centered / garbage
     }
 
     // Byte 5: shoulders, sticks-click, options/share, digital triggers.
@@ -158,7 +158,7 @@ fn fill_payload(state: &mut Ds4State, p: &[u8], calibration: Option<&SixAxisCali
     if b3 & 0x01 != 0 {
         state.set_button(Ds4Button::Ps, true);
     }
-    if b3 & 0x02 != 0 {
+    if b3 & 0x04 != 0 {
         state.set_button(Ds4Button::TouchButton, true);
     }
     state.frame_counter = b3 >> 2;
@@ -176,13 +176,13 @@ fn fill_payload(state: &mut Ds4State, p: &[u8], calibration: Option<&SixAxisCali
     // Touch contacts (inputReport[35..43] minus the report id).
     state.touch0 = TouchPoint {
         id: p[34] & 0x7F,
-        active: p[34] & 0x80 == 0,
+        active: p[34] & 0x80 == 0 && p[34] != 0,
         x: ((p[36] as u16 & 0x0F) << 8) | p[35] as u16,
         y: ((p[37] as u16) << 4) | ((p[36] as u16 & 0xF0) >> 4),
     };
     state.touch1 = TouchPoint {
         id: p[38] & 0x7F,
-        active: p[38] & 0x80 == 0,
+        active: p[38] & 0x80 == 0 && p[38] != 0,
         x: ((p[40] as u16 & 0x0F) << 8) | p[39] as u16,
         y: ((p[41] as u16) << 4) | ((p[40] as u16 & 0xF0) >> 4),
     };

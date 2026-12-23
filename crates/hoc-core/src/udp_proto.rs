@@ -226,15 +226,17 @@ pub fn decode_request(buf: &[u8]) -> Option<ClientRequest> {
 // Encoding server responses
 // ---------------------------------------------------------------------------
 
-/// Assemble a DSUS packet: header + payload, CRC patched in.
-fn assemble(msg_type: u32, server_id: u32, payload: &[u8]) -> Vec<u8> {
+/// Assemble a DSUS packet: 16-byte header + payload, CRC patched in.
+///
+/// The payload starts with the message type, matching the documented
+/// layout (`offset 16 = message type, offset 20 = message body`).
+fn assemble(server_id: u32, payload: &[u8]) -> Vec<u8> {
     let mut pkt = Vec::with_capacity(16 + payload.len());
     pkt.extend_from_slice(&DSUS_MAGIC);
     pkt.extend_from_slice(&MAX_PROTOCOL_VERSION.to_le_bytes());
     pkt.extend_from_slice(&(payload.len() as u16).to_le_bytes());
     pkt.extend_from_slice(&[0, 0, 0, 0]); // CRC placeholder
     pkt.extend_from_slice(&server_id.to_le_bytes());
-    pkt.extend_from_slice(&msg_type.to_le_bytes());
     pkt.extend_from_slice(payload);
     let crc = crc32::crc32(&pkt);
     pkt[8..12].copy_from_slice(&crc.to_le_bytes());
@@ -247,7 +249,7 @@ pub fn encode_version_rsp(server_id: u32) -> Vec<u8> {
     payload.extend_from_slice(&message_type::DSUS_VERSION_RSP.to_le_bytes());
     payload.extend_from_slice(&MAX_PROTOCOL_VERSION.to_le_bytes());
     payload.extend_from_slice(&[0, 0]);
-    assemble(message_type::DSUS_VERSION_RSP, server_id, &payload)
+    assemble(server_id, &payload)
 }
 
 /// Build the port-info response for one slot.
@@ -261,7 +263,7 @@ pub fn encode_port_info(server_id: u32, meta: &PadMeta) -> Vec<u8> {
     payload.extend_from_slice(&meta.mac_address);
     payload.push(meta.battery.byte());
     payload.push(0);
-    assemble(message_type::DSUS_PORT_INFO, server_id, &payload)
+    assemble(server_id, &payload)
 }
 
 /// Build the pad-data response for one report.

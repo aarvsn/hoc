@@ -76,14 +76,18 @@ pub fn show(
 
     ui.add_space(6.0);
     ui.separator();
+    let mut save = false;
+    let mut revert = false;
     ui.horizontal(|ui| {
-        if ui.button("Save and apply").clicked() {
-            send(ServiceCmd::ApplyConfig { config: cfg.clone() });
-        }
-        if ui.button("Revert to live config").clicked() {
-            *settings = Some(shared.read(|s| s.config.clone()));
-        }
+        save = ui.button("Save and apply").clicked();
+        revert = ui.button("Revert to live config").clicked();
     });
+    if save {
+        send(ServiceCmd::ApplyConfig { config: cfg.clone() });
+    }
+    if revert {
+        *settings = Some(shared.read(|s| s.config.clone()));
+    }
 
     ui.add_space(10.0);
     ui.separator();

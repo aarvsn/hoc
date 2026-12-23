@@ -174,7 +174,7 @@ impl Default for TouchpadSettings {
 }
 
 /// Gyroscope behaviour.
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct GyroSettings {
     /// Turning the pad steers the mouse cursor.
@@ -211,7 +211,11 @@ impl Profile {
             .map(|c| if c.is_alphanumeric() || c == '-' || c == '_' || c == ' ' { c } else { '_' })
             .collect();
         let trimmed = cleaned.trim();
-        if trimmed.is_empty() { "Unnamed".into() } else { trimmed.into() }
+        if trimmed.is_empty() || !trimmed.chars().any(|c| c.is_alphanumeric()) {
+            "Unnamed".into()
+        } else {
+            trimmed.into()
+        }
     }
 
     /// Resolve the gyro activation button, if configured.
