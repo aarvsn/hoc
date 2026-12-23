@@ -222,7 +222,7 @@ fn editor_form(ui: &mut egui::Ui, editor: &mut ProfileEditor) {
                             for input in MappableInput::all() {
                                 ui.label(input.label());
                                 let mut current = d.mapping.output_for(input);
-                                egui::ComboBox::from_id_salt(format!("map_{}", input.label()))
+                                egui::ComboBox::from_id_source(format!("map_{}", input.label()))
                                     .selected_text(current.label())
                                     .width(120.0)
                                     .show_ui(ui, |ui| {
@@ -250,7 +250,7 @@ fn editor_form(ui: &mut egui::Ui, editor: &mut ProfileEditor) {
                     LightbarMode::Battery => "By battery",
                     LightbarMode::Off => "Off",
                 };
-                egui::ComboBox::from_id_salt("lightbar_mode")
+                egui::ComboBox::from_id_source("lightbar_mode")
                     .selected_text(mode_label)
                     .width(140.0)
                     .show_ui(ui, |ui| {
@@ -476,7 +476,7 @@ fn actions_editor(ui: &mut egui::Ui, d: &mut Profile, dirty: &mut bool) {
             });
     }
     ui.horizontal(|ui| {
-        let add = |ui: &mut egui::Ui, kind: ActionKind| {
+        let mut add = |ui: &mut egui::Ui, kind: ActionKind| {
             if ui.button(format!("+ {}", kind.label().to_lowercase())).clicked() {
                 d.actions.push(SpecialAction {
                     triggers: vec![],

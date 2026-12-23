@@ -53,7 +53,7 @@ impl ClientInterests {
                 return true;
             }
         }
-        if slot as usize < MAX_CONTROLLERS {
+        if (slot as usize) < MAX_CONTROLLERS {
             if let Some(t) = self.pad_ids[slot as usize] {
                 if t.elapsed() < INTEREST_TTL {
                     return true;
