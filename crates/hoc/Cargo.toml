@@ -1,0 +1,22 @@
+[package]
+name = "hoc"
+description = "Hoc — a DualShock 4 to Xbox 360 controller remapper for Windows (DS4Windows reimagined in Rust)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "hoc"
+path = "src/main.rs"
+
+[dependencies]
+hoc-core = { path = "../hoc-core" }
+hoc-win = { path = "../hoc-win" }
+eframe = "0.27"
+egui = "0.27"
+
+[target.'cfg(windows)'.dependencies]
+hidapi = "2"

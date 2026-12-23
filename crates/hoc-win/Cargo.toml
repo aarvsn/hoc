@@ -1,0 +1,13 @@
+[package]
+name = "hoc-win"
+description = "Windows integration layer for Hoc: ViGEmBus client FFI, SendInput, foreground process queries"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+hidapi = "2"
+libloading = "0.8"

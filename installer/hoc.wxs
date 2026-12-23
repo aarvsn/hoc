@@ -1,0 +1,104 @@
+<?xml version='1.0' encoding='windows-1252'?>
+<!--
+  Hoc Windows Installer definition (WiX Toolset v3).
+
+  Build (values supplied by CI):
+    candle -arch x64 -dVersion=0.1.0 -dSourceDir=.\build\msi installer\hoc.wxs
+    light  -ext WixUIExtension -out Hoc-0.1.0-x64.msi hoc.wixobj
+
+  Variables:
+    Version   - MSI product version (e.g. 0.1.0), derived from the git tag.
+    SourceDir - directory containing hoc.exe to package.
+-->
+<Wix xmlns='http://schemas.microsoft.com/wix/2006/wi'>
+  <?ifndef Version ?>
+  <?define Version = '0.1.0' ?>
+  <?endif?>
+  <?ifndef SourceDir ?>
+  <?define SourceDir = '.' ?>
+  <?endif?>
+
+  <Product
+      Id='*'
+      Name='Hoc'
+      Language='1033'
+      Version='$(var.Version)'
+      Manufacturer='aarvsn'
+      UpgradeCode='E7B4C311-5F2A-4D6E-9C01-8A5D3F0B216C'>
+
+    <Package
+        Id='*'
+        Keywords='Installer'
+        Description='Hoc $(var.Version) Installer'
+        Comments='Hoc - DualShock 4 remapper for Windows (MIT)'
+        Manufacturer='aarvsn'
+        InstallerVersion='200'
+        Compressed='yes'
+        InstallScope='perMachine'/>
+
+    <MajorUpgrade AllowDowngrades='yes' Schedule='afterInstallInitialize'/>
+    <MediaTemplate EmbedCab='yes'/>
+
+    <!-- Use the application binary itself as the Add/Remove Programs icon. -->
+    <Icon Id='HocIcon.exe' SourceFile='$(var.SourceDir)\hoc.exe'/>
+    <Property Id='ARPPRODUCTICON' Value='HocIcon.exe'/>
+    <Property Id='ARPURLINFOABOUT' Value='https://github.com/aarvsn/hoc'/>
+    <Property Id='ARPHELPLINK' Value='https://github.com/aarvsn/hoc/issues'/>
+
+    <Directory Id='TARGETDIR' Name='SourceDir'>
+      <Directory Id='ProgramFiles64Folder' Name='PFiles64'>
+        <Directory Id='INSTALLDIR' Name='Hoc'>
+          <Component Id='MainExecutable'
+                     Guid='A3F2D0C4-9B71-4E58-8C21-7F0A1D2E4B93'
+                     Win64='yes'>
+            <File Id='HocEXE'
+                  Name='hoc.exe'
+                  Source='$(var.SourceDir)\hoc.exe'
+                  KeyFile='yes'/>
+            <!-- App settings live in %APPDATA%\Hoc and stay untouched on
+                 uninstall so profiles survive reinstallation. -->
+          </Component>
+        </Directory>
+      </Directory>
+      <Directory Id='ProgramMenuFolder'>
+        <Component Id='StartMenuShortcut'
+                   Guid='B4E1D0F2-84B9-4C3A-9C62-1B7D6E5F4A19'
+                   Win64='yes'>
+          <Shortcut Id='HocStartMenuShortcut'
+                    Name='Hoc'
+                    Description='Hoc - DualShock 4 remapper'
+                    Target='[INSTALLDIR]hoc.exe'
+                    WorkingDirectory='INSTALLDIR'/>
+          <RegistryValue Root='HKLM'
+                          Key='Software\aarvsn\Hoc'
+                          Name='startmenu'
+                          Type='integer'
+                          Value='1'
+                          KeyPath='yes'/>
+        </Component>
+      </Directory>
+    </Directory>
+
+    <Feature Id='Complete' Level='1'>
+      <ComponentRef Id='MainExecutable'/>
+      <ComponentRef Id='StartMenuShortcut'/>
+    </Feature>
+
+    <!-- Basic interactive UI plus an optional "launch on finish".
+         WixUI_InstallDir includes a license dialog fed by the RTF next to
+         this file. -->
+    <UI>
+      <UIRef Id='WixUI_InstallDir'/>
+      <Property Id='WIXUI_INSTALLDIR' Value='INSTALLDIR'/>
+      <Property Id='WIXUI_LICENSE_RTF' Value='installer\LICENSE.rtf'/>
+      <Publish Dialog='ExitDialog'
+               Control='Finish'
+               Event='DoAction'
+               Value='LaunchHoc'>NOT Installed</Publish>
+    </UI>
+    <CustomAction Id='LaunchHoc'
+                  FileKey='HocEXE'
+                  ExeCommand=''
+                  Return='asyncNoWait'/>
+  </Product>
+</Wix>

@@ -1,0 +1,86 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  windows-msi:
+    name: Build Windows MSI
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-release-${{ hashFiles('**/Cargo.toml') }}
+          restore-keys: ${{ runner.os }}-cargo-release-
+
+      - name: Run tests
+        run: cargo test --workspace --release
+
+      - name: Build release binary
+        run: cargo build --release --bin hoc
+
+      # WiX Toolset v3 from the official release zip so the step does not
+      # depend on what the runner image happens to preinstall.
+      - name: Download WiX 3.14
+        shell: pwsh
+        run: |
+          $url = "https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip"
+          New-Item -ItemType Directory -Force -Path .\build\wix | Out-Null
+          Invoke-WebRequest -Uri $url -OutFile .\build\wix.zip
+          Expand-Archive -Path .\build\wix.zip -DestinationPath .\build\wix -Force
+          .\build\wix\candle.exe -help | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "WiX candle failed to run" }
+
+      - name: Derive version from tag
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $version = $tag.TrimStart('v')
+          "VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Build MSI
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path .\build\msi | Out-Null
+          Copy-Item target\release\hoc.exe .\build\msi\hoc.exe
+          .\build\wix\candle.exe -nologo -arch x64 `
+            -dVersion="${env:VERSION}" `
+            -dSourceDir=".\build\msi" `
+            -out .\build\hoc.wixobj installer\hoc.wxs
+          if ($LASTEXITCODE -ne 0) { throw "candle failed" }
+          .\build\wix\light.exe -nologo `
+            -ext WixUIExtension `
+            -out ".\build\Hoc-$($env:VERSION)-x64.msi" `
+            .\build\hoc.wixobj
+          if ($LASTEXITCODE -ne 0) { throw "light failed" }
+
+      - name: Create GitHub release and upload artifacts
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $msi = ".\build\Hoc-$($env:VERSION)-x64.msi"
+          gh release create $tag `
+            --repo ${{ github.repository }} `
+            --title "Hoc $env:VERSION" `
+            --generate-notes `
+            $msi target\release\hoc.exe
+          if ($LASTEXITCODE -ne 0) { throw "gh release create failed" }
