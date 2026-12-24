@@ -55,33 +55,25 @@
                   Name='hoc.exe'
                   Source='$(var.SourceDir)\hoc.exe'
                   KeyPath='yes'/>
+            <!-- Advertised shortcut, so the component keeps the per-machine
+                 file as its KeyPath and needs no per-user registry value.
+                 Non-advertised shortcuts here trigger ICE38/ICE43/ICE57. -->
+            <Shortcut Id='HocStartMenuShortcut'
+                      Directory='ProgramMenuFolder'
+                      Name='Hoc'
+                      Description='Hoc - DualShock 4 remapper'
+                      WorkingDirectory='INSTALLDIR'
+                      Advertise='yes'/>
             <!-- App settings live in %APPDATA%\Hoc and stay untouched on
                  uninstall so profiles survive reinstallation. -->
           </Component>
         </Directory>
       </Directory>
-      <Directory Id='ProgramMenuFolder'>
-        <Component Id='StartMenuShortcut'
-                   Guid='B4E1D0F2-84B9-4C3A-9C62-1B7D6E5F4A19'
-                   Win64='yes'>
-          <Shortcut Id='HocStartMenuShortcut'
-                    Name='Hoc'
-                    Description='Hoc - DualShock 4 remapper'
-                    Target='[INSTALLDIR]hoc.exe'
-                    WorkingDirectory='INSTALLDIR'/>
-          <RegistryValue Root='HKLM'
-                          Key='Software\aarvsn\Hoc'
-                          Name='startmenu'
-                          Type='integer'
-                          Value='1'
-                          KeyPath='yes'/>
-        </Component>
-      </Directory>
+      <Directory Id='ProgramMenuFolder'/>
     </Directory>
 
     <Feature Id='Complete' Level='1'>
       <ComponentRef Id='MainExecutable'/>
-      <ComponentRef Id='StartMenuShortcut'/>
     </Feature>
 
     <!-- Basic interactive UI plus an optional "launch on finish".
